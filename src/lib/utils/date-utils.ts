@@ -249,8 +249,8 @@ export function addDuration(inputDate: Date, amount: number, unit: DurationUnit,
   return toDate(zonedDateTime.add({ years: amount }));
 }
 
-export function formatPointLabel(date: Date, timeZone = SYSTEM_TIME_ZONE): string {
-  const fullDateFormatter = new Intl.DateTimeFormat("en-US", {
+export function formatPointLabel(date: Date, timeZone = SYSTEM_TIME_ZONE, locale = "en-US"): string {
+  const fullDateFormatter = new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -260,8 +260,8 @@ export function formatPointLabel(date: Date, timeZone = SYSTEM_TIME_ZONE): strin
   return fullDateFormatter.format(date);
 }
 
-export function formatRangeLabel(startDate: Date, endDate: Date, timeZone = SYSTEM_TIME_ZONE): string {
-  const fullDateFormatter = new Intl.DateTimeFormat("en-US", {
+export function formatRangeLabel(startDate: Date, endDate: Date, timeZone = SYSTEM_TIME_ZONE, locale = "en-US"): string {
+  const fullDateFormatter = new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -273,7 +273,8 @@ export function formatRangeLabel(startDate: Date, endDate: Date, timeZone = SYST
   const daySpan = Math.max(0, Math.round((startOfDay(endDate, timeZone).getTime() - startOfDay(startDate, timeZone).getTime()) / 86_400_000));
 
   if (daySpan > 0) {
-    return `${startLabel} - ${endLabel} (${daySpan} days)`;
+    const duration = new Intl.NumberFormat(locale, { style: "unit", unit: "day", unitDisplay: "long" });
+    return `${startLabel} - ${endLabel} (${duration.format(daySpan)})`;
   }
 
   return `${startLabel} - ${endLabel}`;
