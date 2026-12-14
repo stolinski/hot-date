@@ -31,6 +31,22 @@ describe("JsParserEngine", () => {
     }
   });
 
+  it("formats date previews in the requested locale", () => {
+    const french = { ...context, locale: "fr-FR" };
+    const point = parser.parse("march 14 2026", french);
+    const range = parser.parse("march 14 to march 28", french);
+
+    expect(point.previewLabel).toBe("14 mars 2026");
+    expect(point.canonicalValue).toBe("2026-03-14");
+    expect(range.previewLabel).toMatch(/^14 mars 2026 - 28 mars 2026 \(14\sjours\)$/);
+    expect(range.canonicalValue).toBe("2026-03-14/2026-03-28");
+  });
+
+  it("falls back to English for a malformed locale tag", () => {
+    const result = parser.parse("march 14 2026", { ...context, locale: "fr_FR" });
+    expect(result.previewLabel).toBe("Mar 14, 2026");
+  });
+
   it("parses text month variants", () => {
     const variants = ["march 1st 1986", "mar 1 86", "m 1 86"];
 
