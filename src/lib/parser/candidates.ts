@@ -20,7 +20,14 @@ export interface CandidateFactory {
   }): CandidateWithSuggestion;
 }
 
-export function createCandidateFactory(timeZone: string): CandidateFactory {
+export function createCandidateFactory(timeZone: string, requestedLocale: string): CandidateFactory {
+  let locale = "en-US";
+  try {
+    locale = Intl.getCanonicalLocales(requestedLocale)[0] ?? locale;
+  } catch {
+    // Keep the default for malformed locale tags.
+  }
+
   let counter = 0;
 
   function nextId(kind: "point" | "range"): string {
@@ -35,7 +42,7 @@ export function createCandidateFactory(timeZone: string): CandidateFactory {
         kind: "point",
         utcIso: toUtcIso(date),
         isoDate: toYmd(date, timeZone),
-        label: formatPointLabel(date, timeZone),
+        label: formatPointLabel(date, timeZone, locale),
         confidence,
         source,
         suggestionText,
@@ -54,7 +61,7 @@ export function createCandidateFactory(timeZone: string): CandidateFactory {
           startDate: toYmd(normalizedStart, timeZone),
           endDate: toYmd(normalizedEnd, timeZone),
         },
-        label: formatRangeLabel(normalizedStart, normalizedEnd, timeZone),
+        label: formatRangeLabel(normalizedStart, normalizedEnd, timeZone, locale),
         confidence,
         source,
         suggestionText,

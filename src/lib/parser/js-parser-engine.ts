@@ -48,7 +48,7 @@ export class JsParserEngine implements ParserEngine {
 
     const now = resolveNow(context);
     const timeZone = resolveTimeZone(context);
-    const factory = createCandidateFactory(timeZone);
+    const factory = createCandidateFactory(timeZone, context.locale);
     const ruleCtx: RuleContext = {
       normalizedInput,
       now,
